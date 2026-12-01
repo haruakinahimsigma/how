@@ -1,0 +1,22 @@
+{
+  "name": "apogee-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mercuryworkshop/scramjet": "latest",
+    "@mercuryworkshop/scramjet-controller": "latest",
+    "@mercuryworkshop/scramjet-utils": "latest",
+    "@mercuryworkshop/libcurl-transport": "latest",
+    "@mercuryworkshop/epoxy-transport": "latest"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-static-copy": "^3.0.0"
+  }
+}

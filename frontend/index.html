@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex" />
+	<title>Apogee</title>
+	<link id="favicon" rel="icon" href="/icon.svg" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+	<canvas id="bg" aria-hidden="true"></canvas>
+
+	<div id="app">
+		<div id="tabstrip">
+			<div id="tabs" role="tablist"></div>
+			<button id="newtab" class="ibtn" data-icon="plus" title="New tab (Alt+T)" aria-label="New tab"></button>
+		</div>
+
+		<div id="toolbar" class="glass">
+			<button id="back" class="ibtn" data-icon="back" title="Back" aria-label="Back"></button>
+			<button id="forward" class="ibtn" data-icon="forward" title="Forward" aria-label="Forward"></button>
+			<button id="reload" class="ibtn" data-icon="reload" title="Reload" aria-label="Reload"></button>
+			<button id="home-btn" class="ibtn" data-icon="home" title="Home" aria-label="Home"></button>
+			<form id="omni-form" autocomplete="off">
+				<input id="omni" type="text" placeholder="Search or enter address" spellcheck="false" aria-label="Address" />
+				<button id="star" type="button" class="ibtn" data-icon="star" title="Add to shortcuts" aria-label="Add to shortcuts"></button>
+			</form>
+			<button id="cloak-now" class="ibtn" data-icon="shield" title="Open in about:blank" aria-label="Open in about:blank"></button>
+			<button id="open-settings" class="ibtn" data-icon="sliders" title="Settings (Alt+,)" aria-label="Settings"></button>
+		</div>
+
+		<main id="viewport">
+			<section id="home">
+				<p id="greeting"></p>
+				<h1 id="clock"></h1>
+				<form id="home-form" class="glass" autocomplete="off">
+					<input id="home-input" type="text" placeholder="Search or enter a web address" spellcheck="false" aria-label="Search or enter a web address" />
+					<button type="submit">Go</button>
+				</form>
+				<p id="status" role="status">Connecting&hellip;</p>
+				<div id="tiles"></div>
+			</section>
+		</main>
+	</div>
+
+	<dialog id="settings">
+		<nav id="settings-nav" aria-label="Settings sections">
+			<h2>Settings</h2>
+			<button data-nav="appearance" class="on">Appearance</button>
+			<button data-nav="home">Home</button>
+			<button data-nav="browser">Browser</button>
+			<button data-nav="cloak">Cloaking</button>
+			<button data-nav="advanced">Advanced</button>
+			<button id="close-settings" class="done">Done</button>
+		</nav>
+
+		<div id="settings-body">
+			<section data-panel="appearance">
+				<h3>Theme</h3>
+				<div id="swatches" class="swatches"></div>
+				<label class="row"><span>Accent color<small>Overrides the theme's accent</small></span>
+					<span class="inline"><input type="color" data-key="accent" /><button id="reset-accent" class="ghost">Reset</button></span></label>
+				<h3>Background</h3>
+				<label class="row"><span>Style</span>
+					<select data-key="bg">
+						<option value="stars">Starfield</option>
+						<option value="gradient">Gradient</option>
+						<option value="solid">Solid color</option>
+						<option value="image">Image</option>
+					</select></label>
+				<label class="row"><span>Image address<small>Used when style is Image</small></span>
+					<input type="text" data-key="bgImage" placeholder="https://…/wallpaper.jpg" /></label>
+				<label class="row"><span>Image dimming</span><input type="range" min="0" max="90" data-key="bgDim" /></label>
+				<label class="row"><span>Star amount</span><input type="range" min="1" max="10" data-key="starDensity" /></label>
+				<label class="row"><span>Star speed</span><input type="range" min="1" max="10" data-key="starSpeed" /></label>
+				<h3>Interface</h3>
+				<label class="row"><span>Glass blur</span><input type="range" min="0" max="40" data-key="glass" /></label>
+				<label class="row"><span>Corner roundness</span><input type="range" min="0" max="28" data-key="radius" /></label>
+				<label class="row"><span>Font</span>
+					<select data-key="font">
+						<option value="default">Apogee</option>
+						<option value="system">System</option>
+						<option value="serif">Serif</option>
+						<option value="mono">Monospace</option>
+					</select></label>
+				<label class="row"><span>Animations</span><input type="checkbox" data-key="animations" /></label>
+			</section>
+
+			<section data-panel="home" hidden>
+				<h3>New tab page</h3>
+				<label class="row"><span>Your name<small>Shown in the greeting</small></span><input type="text" data-key="userName" placeholder="Optional" /></label>
+				<label class="row"><span>Show greeting</span><input type="checkbox" data-key="showGreeting" /></label>
+				<label class="row"><span>Show clock</span><input type="checkbox" data-key="showClock" /></label>
+				<label class="row"><span>24-hour clock</span><input type="checkbox" data-key="clock24" /></label>
+			</section>
+
+			<section data-panel="browser" hidden>
+				<h3>Search</h3>
+				<label class="row"><span>Search engine</span>
+					<select data-key="engine">
+						<option value="https://duckduckgo.com/?q=%s">DuckDuckGo</option>
+						<option value="https://www.google.com/search?q=%s">Google</option>
+						<option value="https://www.bing.com/search?q=%s">Bing</option>
+						<option value="https://search.brave.com/search?q=%s">Brave Search</option>
+						<option value="custom">Custom</option>
+					</select></label>
+				<label class="row"><span>Custom search address<small>Use %s where the search goes</small></span>
+					<input type="text" data-key="customEngine" placeholder="https://example.com/search?q=%s" /></label>
+				<h3>Shortcuts</h3>
+				<div id="shortcut-list"></div>
+				<button id="add-shortcut" class="ghost">Add shortcut</button>
+			</section>
+
+			<section data-panel="cloak" hidden>
+				<h3>Tab disguise</h3>
+				<label class="row"><span>Preset<small>Changes this tab's title and icon</small></span>
+					<select id="preset-select" data-key="cloakPreset"></select></label>
+				<label class="row"><span>Custom title</span><input type="text" data-key="cloakTitle" placeholder="Tab title" /></label>
+				<label class="row"><span>Custom icon address</span><input type="text" data-key="cloakIcon" placeholder="https://…/favicon.ico" /></label>
+				<h3>about:blank</h3>
+				<label class="row"><span>Cloak on first click<small>Opens the site in an about:blank tab when you first click the page</small></span><input type="checkbox" data-key="autoBlank" /></label>
+				<label class="row"><span>Send the original tab to the panic page</span><input type="checkbox" data-key="redirectOriginal" /></label>
+				<div class="row"><span>Open now</span><button id="launch-blank" class="solid">Open in about:blank</button></div>
+				<h3>Panic</h3>
+				<label class="row"><span>Panic key<small>Click the box, then press a key</small></span><input type="text" id="panic-key" readonly /></label>
+				<label class="row"><span>Panic page</span><input type="text" data-key="panicUrl" placeholder="https://classroom.google.com" /></label>
+				<label class="row"><span>Ask before closing this tab</span><input type="checkbox" data-key="confirmLeave" /></label>
+			</section>
+
+			<section data-panel="advanced" hidden>
+				<h3>Connection</h3>
+				<label class="row"><span>Transport<small>How requests are encrypted and sent</small></span>
+					<select data-key="transport">
+						<option value="libcurl">libcurl (default)</option>
+						<option value="epoxy">Epoxy (experimental)</option>
+					</select></label>
+				<label class="row"><span>Wisp server address<small>Leave empty to use the built-in one</small></span>
+					<input type="text" data-key="wispOverride" placeholder="wss://your-server/wisp/" /></label>
+				<div class="row"><span>Connected to<small id="wisp-now"></small></span></div>
+				<h3>Your settings</h3>
+				<div class="row"><span>Back up or move your settings</span>
+					<span class="inline"><button id="export" class="ghost">Export</button><button id="import" class="ghost">Import</button><button id="reset" class="ghost danger">Reset</button></span></div>
+				<input id="import-file" type="file" accept="application/json" hidden />
+			</section>
+		</div>
+	</dialog>
+
+	<div id="toast" role="status"></div>
+
+	<!-- Scramjet's browser bundles must be loaded as plain scripts before the app -->
+	<script src="/scramjet/scramjet.js"></script>
+	<script src="/controller/controller.api.js"></script>
+	<script type="module" src="/src/main.js"></script>
+</body>
+</html>
